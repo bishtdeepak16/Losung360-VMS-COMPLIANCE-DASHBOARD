@@ -1677,7 +1677,7 @@ function drawCombo(canvasId, data, xCol, barCol, lineCol, barHex, barLbl, lineLb
   });
 }
 
-// RAW EXCEL EXPORT (tables) — row level: Client | FC | Date | Tracking ID | Shipment Type | VMS Scanned (Y/N)
+// RAW EXCEL EXPORT (tables) — row level: Client | FC | Date | Tracking ID | Shipment Type | VMS Scanned (Y/N) | Platform | Marketplace
 async function rawJson(url) {
   let json;
   try { json = await (await fetch(url)).json(); }
@@ -1713,9 +1713,9 @@ async function exportRaw(kind, btn, range) {
     if (rows.length > 1048575) { toast('Too many rows for one Excel sheet — please narrow the date range', 'err'); return; }
     btn.textContent = 'Building Excel…';
     await new Promise(r => setTimeout(r, 30));
-    const aoa = [['Client','FC','Date','Tracking ID','Shipment Type','VMS Scanned','Platform']].concat(rows);
+    const aoa = [['Client','FC','Date','Tracking ID','Shipment Type','VMS Scanned','Platform','Marketplace']].concat(rows);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:22},{wch:12},{wch:22},{wch:24},{wch:15},{wch:13},{wch:13}];
+    ws['!cols'] = [{wch:22},{wch:12},{wch:22},{wch:24},{wch:15},{wch:13},{wch:13},{wch:16}];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, kind === 'ob' ? 'Outbound' : 'Returns');
     XLSX.writeFile(wb, `VMS_${kind === 'ob' ? 'Outbound' : 'Returns'}_Raw_${range && range.tag ? range.tag + '_' : ''}${xFrom}_to_${xTo}.xlsx`);
@@ -2053,8 +2053,8 @@ async function rpRaw(kind, btn) {
       for (const x of pg.rows) rows.push(x); token = pg.pageToken;
     }
     if (!rows.length) { toast('No data for this scope', 'err'); return; }
-    const ws = XLSX.utils.aoa_to_sheet([['Client', 'FC', 'Date', 'Tracking ID', 'Shipment Type', 'VMS Scanned', 'Platform']].concat(rows));
-    ws['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 22 }, { wch: 24 }, { wch: 15 }, { wch: 13 }, { wch: 13 }];
+    const ws = XLSX.utils.aoa_to_sheet([['Client', 'FC', 'Date', 'Tracking ID', 'Shipment Type', 'VMS Scanned', 'Platform', 'Marketplace']].concat(rows));
+    ws['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 22 }, { wch: 24 }, { wch: 15 }, { wch: 13 }, { wch: 13 }, { wch: 16 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, kind === 'ob' ? 'Outbound' : 'Returns');
     XLSX.writeFile(wb, `VMS_${kind === 'ob' ? 'Outbound' : 'Returns'}_MTD_${r.from}_to_${r.to}_${scope === 'ALL' ? 'AllFCs' : scope}.xlsx`);
     toast(`Excel exported — ${fmt(rows.length)} rows`, 'ok');
